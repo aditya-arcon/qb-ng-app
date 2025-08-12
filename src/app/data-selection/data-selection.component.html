@@ -1,0 +1,121 @@
+<div class="container">
+  <!-- Tables Section -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Tables</div>
+      <div class="select-all">
+        <input 
+          type="checkbox" 
+          id="select-all-tables"
+          [checked]="selectAllTables"
+          (change)="handleTableSelectAll($event)"
+          data-testid="checkbox-select-all-tables"
+        />
+        <label for="select-all-tables">Select All</label>
+      </div>
+    </div>
+    
+    <div class="items-container">
+      <div 
+        *ngFor="let item of tableItems; let i = index" 
+        class="item"
+        [class.medium]="item.fontWeight === 'medium'"
+      >
+        <input 
+          type="checkbox" 
+          [id]="'table-' + i"
+          [checked]="isTableSelected(item.name)"
+          (change)="handleTableItemToggle(item.name, $event)"
+          [attr.data-testid]="'checkbox-table-' + i"
+        />
+        <label [for]="'table-' + i">{{ item.name }}</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Columns Section -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Columns</div>
+      <div class="select-all">
+        <input 
+          type="checkbox" 
+          id="select-all-columns"
+          [checked]="selectAllColumns"
+          (change)="handleColumnSelectAll($event)"
+          data-testid="checkbox-select-all-columns"
+        />
+        <label for="select-all-columns">Select All</label>
+      </div>
+    </div>
+
+    <div class="items-container">
+      <div class="heading-row">
+        <svg class="heading-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h2a2 2 0 002-2z"></path>
+        </svg>
+        <div class="heading-text">Column Headers</div>
+      </div>
+      
+      <div 
+        *ngFor="let item of columnItems; let i = index" 
+        class="item"
+        [class.medium]="item.fontWeight === 'medium'"
+      >
+        <input 
+          type="checkbox" 
+          [id]="'column-' + i"
+          [checked]="isColumnSelected(item.name)"
+          (change)="handleColumnItemToggle(item.name, $event)"
+          [attr.data-testid]="'checkbox-column-' + i"
+        />
+        <label [for]="'column-' + i">{{ item.name }}</label>
+      </div>
+    </div>
+
+    <button 
+      class="add-column-btn" 
+      (click)="addColumn()"
+      data-testid="button-add-column"
+    >
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+      </svg>
+      Add Column
+    </button>
+  </div>
+
+  <!-- Preview Section -->
+  <div class="preview-section">
+    <div class="preview-header">Data Preview</div>
+    
+    <div class="preview-content">
+      <div *ngIf="selectedTables.length === 0 && selectedColumns.length === 0">
+        <p>Select tables and columns to preview data structure</p>
+      </div>
+      
+      <div *ngIf="selectedTables.length > 0 || selectedColumns.length > 0">
+        <div class="preview-stats">
+          <p><strong>{{ selectedTables.length }}</strong> table(s) selected</p>
+          <p><strong>{{ selectedColumns.length }}</strong> column(s) selected</p>
+        </div>
+
+        <div class="preview-lists">
+          <div *ngIf="selectedTables.length > 0" class="preview-list">
+            <h4>Selected Tables:</h4>
+            <ul>
+              <li *ngFor="let table of selectedTables">{{ table }}</li>
+            </ul>
+          </div>
+
+          <div *ngIf="selectedColumns.length > 0" class="preview-list">
+            <h4>Selected Columns:</h4>
+            <ul>
+              <li *ngFor="let column of selectedColumns">{{ column }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

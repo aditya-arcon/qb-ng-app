@@ -1,0 +1,7 @@
+/* Component-specific styles are inherited from global styles.css */
+/* Additional component-specific styles can be added here if needed */
+
+.container {
+  margin: 0;
+  padding: 20px;
+}

@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Angular Data Selection App</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: #f5f5f5;
+      color: #333;
+    }
+
+    .app-header {
+      background: white;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 0;
+    }
+
+    .app-header h1 {
+      margin: 0;
+      color: #172b4d;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .app-header p {
+      margin: 8px 0 0 0;
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    .container {
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+      min-height: calc(100vh - 100px);
+      background-color: #ffffff;
+    }
+
+    .section {
+      flex: 1;
+      border: 1px solid #d0d4e4;
+      border-radius: 8px;
+      padding: 16px;
+      background-color: #ffffff;
+      height: fit-content;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #d0d4e4;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #172b4d;
+    }
+
+    .select-all {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .select-all input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .select-all label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #505258;
+      cursor: pointer;
+    }
+
+    .items-container {
+      margin-top: 12px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 4px;
+      background-color: #ffffff;
+      border-radius: 4px;
+      min-height: 32px;
+    }
+
+    .item:hover {
+      background-color: #f6f7fb;
+    }
+
+    .item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .item label {
+      font-size: 13px;
+      color: #505258;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .item.medium {
+      font-weight: 500;
+    }
+
+    .heading-row {
+      background-color: #f6f7fb;
+      border: 1px solid #d0d4e4;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .heading-icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    .heading-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: #172b4d;
+    }
+
+    .add-column-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 12px;
+      margin-top: 16px;
+      background-color: #ffffff;
+      border: 1px dashed #0073ea;
+      border-radius: 4px;
+      color: #0073ea;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .add-column-btn:hover {
+      background-color: #f8fbff;
+    }
+
+    .preview-section {
+      flex: 1;
+      padding: 16px;
+    }
+
+    .preview-header {
+      font-size: 16px;
+      font-weight: 600;
+      color: #172b4d;
+      margin-bottom: 16px;
+    }
+
+    .preview-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+      text-align: center;
+      color: #6b7280;
+    }
+
+    .preview-stats {
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+    .preview-lists {
+      margin-top: 20px;
+      width: 100%;
+    }
+
+    .preview-list {
+      margin-bottom: 16px;
+    }
+
+    .preview-list h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #172b4d;
+      margin-bottom: 8px;
+    }
+
+    .preview-list ul {
+      list-style: none;
+      padding-left: 16px;
+    }
+
+    .preview-list li {
+      font-size: 13px;
+      color: #505258;
+      margin-bottom: 4px;
+      padding: 4px 8px;
+      background-color: #f6f7fb;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-header">
+    <h1>Data Selection Interface</h1>
+    <p>Select tables and columns for data preview</p>
+  </div>
+  
+  <div class="container">
+    <!-- Tables Section -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Tables</div>
+        <div class="select-all">
+          <input 
+            type="checkbox" 
+            id="select-all-tables"
+            data-testid="checkbox-select-all-tables"
+            onchange="handleTableSelectAll(this)"
+          />
+          <label for="select-all-tables">Select All</label>
+        </div>
+      </div>
+      
+      <div class="items-container" id="tables-container">
+        <!-- Tables will be rendered here -->
+      </div>
+    </div>
+
+    <!-- Columns Section -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Columns</div>
+        <div class="select-all">
+          <input 
+            type="checkbox" 
+            id="select-all-columns"
+            data-testid="checkbox-select-all-columns"
+            onchange="handleColumnSelectAll(this)"
+          />
+          <label for="select-all-columns">Select All</label>
+        </div>
+      </div>
+
+      <div class="items-container">
+        <div class="heading-row">
+          <svg class="heading-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h2a2 2 0 002-2z"></path>
+          </svg>
+          <div class="heading-text">Column Headers</div>
+        </div>
+        
+        <div id="columns-container">
+          <!-- Columns will be rendered here -->
+        </div>
+      </div>
+
+      <button 
+        class="add-column-btn" 
+        onclick="addColumn()"
+        data-testid="button-add-column"
+      >
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        Add Column
+      </button>
+    </div>
+
+    <!-- Preview Section -->
+    <div class="preview-section">
+      <div class="preview-header">Data Preview</div>
+      
+      <div class="preview-content" id="preview-content">
+        <p>Select tables and columns to preview data structure</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Application state
+    let selectedTables = [];
+    let selectedColumns = [];
+    let tableItems = [
+      { name: 'Users', fontWeight: 'medium' },
+      { name: 'Orders', fontWeight: 'normal' },
+      { name: 'Products', fontWeight: 'normal' },
+      { name: 'Categories', fontWeight: 'normal' },
+      { name: 'Customers', fontWeight: 'normal' },
+      { name: 'Inventory', fontWeight: 'normal' }
+    ];
+    let columnItems = [
+      { name: 'ID', fontWeight: 'medium' },
+      { name: 'Name', fontWeight: 'normal' },
+      { name: 'Email', fontWeight: 'normal' },
+      { name: 'Phone', fontWeight: 'normal' },
+      { name: 'Address', fontWeight: 'normal' },
+      { name: 'Created At', fontWeight: 'normal' },
+      { name: 'Updated At', fontWeight: 'normal' },
+      { name: 'Status', fontWeight: 'normal' }
+    ];
+
+    // Event handlers
+    function handleTableSelectAll(checkbox) {
+      const checked = checkbox.checked;
+      
+      if (checked) {
+        selectedTables = tableItems.map(item => item.name);
+      } else {
+        selectedTables = [];
+      }
+      
+      renderTables();
+      updatePreview();
+    }
+
+    function handleColumnSelectAll(checkbox) {
+      const checked = checkbox.checked;
+      
+      if (checked) {
+        selectedColumns = columnItems.map(item => item.name);
+      } else {
+        selectedColumns = [];
+      }
+      
+      renderColumns();
+      updatePreview();
+    }
+
+    function handleTableItemToggle(itemName, checkbox) {
+      const checked = checkbox.checked;
+
+      if (checked) {
+        selectedTables.push(itemName);
+      } else {
+        selectedTables = selectedTables.filter(name => name !== itemName);
+      }
+      
+      document.getElementById('select-all-tables').checked = selectedTables.length === tableItems.length;
+      updatePreview();
+    }
+
+    function handleColumnItemToggle(itemName, checkbox) {
+      const checked = checkbox.checked;
+
+      if (checked) {
+        selectedColumns.push(itemName);
+      } else {
+        selectedColumns = selectedColumns.filter(name => name !== itemName);
+      }
+      
+      document.getElementById('select-all-columns').checked = selectedColumns.length === columnItems.length;
+      updatePreview();
+    }
+
+    function addColumn() {
+      const newColumnName = `Column ${columnItems.length + 1}`;
+      columnItems.push({ name: newColumnName, fontWeight: 'normal' });
+      renderColumns();
+    }
+
+    // Render functions
+    function renderTables() {
+      const container = document.getElementById('tables-container');
+      container.innerHTML = '';
+      
+      tableItems.forEach((item, index) => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = `item ${item.fontWeight === 'medium' ? 'medium' : ''}`;
+        
+        const isSelected = selectedTables.includes(item.name);
+        
+        itemDiv.innerHTML = `
+          <input 
+            type="checkbox" 
+            id="table-${index}"
+            ${isSelected ? 'checked' : ''}
+            onchange="handleTableItemToggle('${item.name}', this)"
+            data-testid="checkbox-table-${index}"
+          />
+          <label for="table-${index}">${item.name}</label>
+        `;
+        
+        container.appendChild(itemDiv);
+      });
+    }
+
+    function renderColumns() {
+      const container = document.getElementById('columns-container');
+      container.innerHTML = '';
+      
+      columnItems.forEach((item, index) => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = `item ${item.fontWeight === 'medium' ? 'medium' : ''}`;
+        
+        const isSelected = selectedColumns.includes(item.name);
+        
+        itemDiv.innerHTML = `
+          <input 
+            type="checkbox" 
+            id="column-${index}"
+            ${isSelected ? 'checked' : ''}
+            onchange="handleColumnItemToggle('${item.name}', this)"
+            data-testid="checkbox-column-${index}"
+          />
+          <label for="column-${index}">${item.name}</label>
+        `;
+        
+        container.appendChild(itemDiv);
+      });
+    }
+
+    function updatePreview() {
+      const previewContent = document.getElementById('preview-content');
+      
+      if (selectedTables.length === 0 && selectedColumns.length === 0) {
+        previewContent.innerHTML = '<p>Select tables and columns to preview data structure</p>';
+        return;
+      }
+
+      let html = `
+        <div class="preview-stats">
+          <p><strong>${selectedTables.length}</strong> table(s) selected</p>
+          <p><strong>${selectedColumns.length}</strong> column(s) selected</p>
+        </div>
+        <div class="preview-lists">
+      `;
+
+      if (selectedTables.length > 0) {
+        html += `
+          <div class="preview-list">
+            <h4>Selected Tables:</h4>
+            <ul>
+              ${selectedTables.map(table => `<li>${table}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      if (selectedColumns.length > 0) {
+        html += `
+          <div class="preview-list">
+            <h4>Selected Columns:</h4>
+            <ul>
+              ${selectedColumns.map(column => `<li>${column}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      html += '</div>';
+      previewContent.innerHTML = html;
+    }
+
+    // Initialize the application
+    function init() {
+      renderTables();
+      renderColumns();
+      updatePreview();
+    }
+
+    // Start the app when page loads
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
